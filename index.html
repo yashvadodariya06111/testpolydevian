@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Polymarket · Cosmos of Events</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://unpkg.com" />
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div id="loader">
+    <div class="loader-inner">
+      <div class="ring"></div>
+      <div class="loader-text">Initializing cosmos…</div>
+      <div class="loader-sub" id="loaderSub">Fetching market signals</div>
+    </div>
+  </div>
+
+  <header id="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">POLYMARKET</span>
+      <span class="brand-sub">/ cosmos</span>
+    </div>
+    <div class="stats" id="stats">
+      <div class="stat"><span class="k">events</span><span class="v" id="stEvents">—</span></div>
+      <div class="stat"><span class="k">24h vol</span><span class="v" id="stVol24">—</span></div>
+      <div class="stat"><span class="k">total vol</span><span class="v" id="stVol">—</span></div>
+      <div class="stat"><span class="k">galaxies</span><span class="v" id="stTags">—</span></div>
+    </div>
+    <div class="controls">
+      <input id="search" type="search" placeholder="search markets…" autocomplete="off" />
+      <button id="btnAutorotate" class="btn" title="Toggle auto-rotation">◴</button>
+      <button id="btnReset" class="btn" title="Reset camera">⟲</button>
+    </div>
+  </header>
+
+  <aside id="legend"></aside>
+
+  <div id="tooltip" class="tooltip hidden"></div>
+
+  <div id="detail" class="detail hidden">
+    <button class="close" id="detailClose" aria-label="close">×</button>
+    <div class="detail-header">
+      <img class="detail-icon" id="detailIcon" alt="" />
+      <div>
+        <div class="detail-tag" id="detailTag"></div>
+        <h2 id="detailTitle"></h2>
+      </div>
+    </div>
+    <div class="detail-grid">
+      <div class="metric"><span class="k">Total volume</span><span class="v" id="detailVol"></span></div>
+      <div class="metric"><span class="k">24h volume</span><span class="v" id="detailVol24"></span></div>
+      <div class="metric"><span class="k">Liquidity</span><span class="v" id="detailLiq"></span></div>
+      <div class="metric"><span class="k">Markets</span><span class="v" id="detailMarkets"></span></div>
+      <div class="metric"><span class="k">Top outcome</span><span class="v" id="detailProb"></span></div>
+      <div class="metric"><span class="k">Ends</span><span class="v" id="detailEnds"></span></div>
+    </div>
+    <a id="detailLink" class="detail-link" target="_blank" rel="noopener">Open on Polymarket →</a>
+  </div>
+
+  <footer id="hud-bottom">
+    <div class="hint">drag to orbit · scroll to warp · click a world to inspect</div>
+    <div class="ts" id="ts"></div>
+  </footer>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.161.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.161.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

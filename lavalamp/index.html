@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lava Lamp</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Inline SVG defs: bottle clip-path for the liquid canvas -->
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true">
+    <defs>
+      <!-- Bottle interior silhouette for clipping the liquid canvas.
+           clipPathUnits="objectBoundingBox" so coords are 0..1 relative to the
+           element the clip is applied to. -->
+      <clipPath id="bottle-interior" clipPathUnits="objectBoundingBox">
+        <!-- Classic lava-lamp silhouette: narrow neck at the top,
+             gentle bulge down the length, rounded tapered foot. -->
+        <path d="
+          M 0.38 0.000
+          L 0.62 0.000
+          C 0.70 0.005, 0.76 0.020, 0.80 0.060
+          C 0.84 0.120, 0.87 0.220, 0.90 0.360
+          C 0.93 0.520, 0.95 0.680, 0.94 0.800
+          C 0.92 0.890, 0.86 0.960, 0.74 0.990
+          C 0.62 1.000, 0.50 1.000, 0.50 1.000
+          C 0.50 1.000, 0.38 1.000, 0.26 0.990
+          C 0.14 0.960, 0.08 0.890, 0.06 0.800
+          C 0.05 0.680, 0.07 0.520, 0.10 0.360
+          C 0.13 0.220, 0.16 0.120, 0.20 0.060
+          C 0.24 0.020, 0.30 0.005, 0.38 0.000
+          Z
+        "/>
+      </clipPath>
+    </defs>
+  </svg>
+
+  <main class="stage">
+    <!-- Ambient shadow pooled under the lamp on the "surface" -->
+    <div class="surface-shadow" aria-hidden="true"></div>
+
+    <div class="lamp" role="img" aria-label="Лава-лампа с плавной анимацией жидкости">
+      <!-- Top cap: small metallic dome -->
+      <div class="cap">
+        <div class="cap-top"></div>
+        <div class="cap-body"></div>
+        <div class="cap-ring"></div>
+      </div>
+
+      <!-- Glass bottle -->
+      <div class="bottle">
+        <!-- The WebGL canvas renders the liquid.
+             It's clipped to the bottle interior so the animation
+             conforms to the bottle silhouette. -->
+        <canvas id="lava" class="lava-canvas"></canvas>
+
+        <!-- Glass highlights: narrow vertical streaks simulating reflections
+             on the left & right of the glass. -->
+        <div class="glass-highlights">
+          <span class="hl hl-left"></span>
+          <span class="hl hl-right"></span>
+          <span class="hl hl-top"></span>
+        </div>
+
+        <!-- Soft inner vignette giving the glass depth -->
+        <div class="glass-vignette"></div>
+
+        <!-- Thin glass rim: stroke of the same silhouette path so the
+             bottle has a visible edge instead of a ghosted cut-out. -->
+        <svg class="glass-rim" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="glassRimGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="rgba(255,255,255,0.55)" />
+              <stop offset="0.15" stop-color="rgba(255,220,200,0.35)" />
+              <stop offset="0.55" stop-color="rgba(255,150,80,0.25)" />
+              <stop offset="1" stop-color="rgba(120,40,10,0.6)" />
+            </linearGradient>
+          </defs>
+          <path d="
+            M 38 0
+            L 62 0
+            C 70 0.5, 76 2, 80 6
+            C 84 12, 87 22, 90 36
+            C 93 52, 95 68, 94 80
+            C 92 89, 86 96, 74 99
+            C 62 100, 50 100, 50 100
+            C 50 100, 38 100, 26 99
+            C 14 96, 8 89, 6 80
+            C 5 68, 7 52, 10 36
+            C 13 22, 16 12, 20 6
+            C 24 2, 30 0.5, 38 0
+            Z
+          " fill="none" stroke="url(#glassRimGrad)" stroke-width="0.8"
+            vector-effect="non-scaling-stroke" />
+        </svg>
+      </div>
+
+      <!-- Bottle collar that sits between bottle and base -->
+      <div class="collar"></div>
+
+      <!-- Base cone containing the "bulb". Warm glow leaks upward. -->
+      <div class="base">
+        <div class="base-cone"></div>
+        <div class="base-vents">
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+        </div>
+        <div class="base-ring"></div>
+        <div class="base-glow"></div>
+        <div class="base-shadow"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/lava.js" type="module"></script>
+</body>
+</html>

@@ -334,15 +334,15 @@ function stepBlobs(blobs, dt, t) {
   // --- Per-blob forces ------------------------------------------------
   // Each constant below has been tuned together; changing one in
   // isolation will typically break the top/bottom cycle.
-  const AMBIENT          = 0.30;   // mid-range liquid temperature
-  const BULB_HEAT_RATE   = 1.6;    // how fast the bulb warms a blob at the foot
-  const TOP_COOL_RATE    = 1.3;    // how fast a blob at the crown cools
-  const AMBIENT_RELAX    = 0.08;   // pull toward ambient in the mid-section
-  const BOTTOM_ZONE      = 0.45;   // distance from bottom considered “bulb heat”
-  const TOP_ZONE         = 0.55;   // distance from top considered “cooling”
-  const GRAVITY          = 0.55;
-  const BUOY             = 1.50;
-  const DRAG             = 1.90;
+  const AMBIENT          = 0.22;   // neutral liquid temperature (slightly cool)
+  const BULB_HEAT_RATE   = 2.4;    // how fast the bulb warms a blob at the foot
+  const TOP_COOL_RATE    = 1.8;    // how fast a blob at the crown cools
+  const AMBIENT_RELAX    = 0.015;  // very slow mid-section relaxation — preserve heat during transit
+  const BOTTOM_ZONE      = 0.40;   // distance from bottom considered "bulb heat"
+  const TOP_ZONE         = 0.35;   // distance from top considered "cooling"
+  const GRAVITY          = 0.38;
+  const BUOY             = 1.80;
+  const DRAG             = 1.55;
 
   for (const b of blobs) {
     // Proximity fields: 1 at the bottom (or top), 0 outside the zone.
@@ -350,7 +350,7 @@ function stepBlobs(blobs, dt, t) {
     const topProx    = Math.max(0, Math.min(1, ( b.y - (1 - TOP_ZONE))    / TOP_ZONE));
 
     // Larger blobs have more thermal mass → change temperature slower.
-    const thermalK = 1 / (0.30 + b.mass * 2.5);
+    const thermalK = 1 / (0.30 + b.mass * 1.0);
 
     b.temp += (BULB_HEAT_RATE * bottomProx -
                TOP_COOL_RATE  * topProx) * dt * thermalK;

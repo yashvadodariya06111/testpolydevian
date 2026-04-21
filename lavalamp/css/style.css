@@ -1,0 +1,482 @@
+/* =========================================================================
+   Lava Lamp — scene & chrome styles
+   The liquid itself is rendered in WebGL. Everything else (bottle outline,
+   cap, base cone, glass highlights, ambient room lighting) is CSS.
+   ========================================================================= */
+
+:root {
+  --lamp-w: 260px;
+  --lamp-h: 760px;
+  --bottle-w: 180px;
+  --bottle-h: 580px;
+  --base-w: 260px;
+  --base-h: 150px;
+  --cap-w: 100px;
+  --cap-h: 40px;
+
+  /* Warm bulb color, used in several places. */
+  --bulb: #ff6a22;
+  --bulb-soft: #ff9a4a;
+
+  /* Metal tones for the chrome cap & base. */
+  --metal-0: #1b1e22;
+  --metal-1: #32383f;
+  --metal-2: #5a6370;
+  --metal-3: #8f98a4;
+  --metal-4: #c6ccd4;
+  --metal-5: #f2f3f5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #eaeaea;
+  overflow: hidden;
+  background:
+    /* Warm glow from the lamp base bleeding into the room */
+    radial-gradient(
+      60% 45% at 50% 80%,
+      rgba(255, 120, 40, 0.22) 0%,
+      rgba(255, 80, 20, 0.08) 35%,
+      transparent 70%
+    ),
+    /* Cool rim light from above */
+    radial-gradient(
+      80% 60% at 50% -10%,
+      rgba(110, 140, 200, 0.12) 0%,
+      transparent 60%
+    ),
+    /* Base room gradient: near-black with a hint of warm/cool */
+    radial-gradient(120% 120% at 50% 50%, #141318 0%, #07070a 70%, #020204 100%);
+}
+
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* ---------- Stage ---------- */
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  display: grid;
+  place-items: end center;
+  padding-bottom: clamp(24px, 6vh, 60px);
+}
+
+/* Soft contact-shadow pooled on the floor under the lamp */
+.surface-shadow {
+  position: absolute;
+  bottom: clamp(12px, 4vh, 40px);
+  left: 50%;
+  width: calc(var(--base-w) * 1.6);
+  height: 48px;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(0, 0, 0, 0.65) 0%,
+    rgba(0, 0, 0, 0.35) 35%,
+    transparent 70%
+  );
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+/* ---------- Lamp container ---------- */
+
+.lamp {
+  position: relative;
+  width: var(--lamp-w);
+  height: var(--lamp-h);
+  filter: drop-shadow(0 40px 60px rgba(0, 0, 0, 0.6))
+    drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4));
+}
+
+/* ---------- Top cap ---------- */
+
+.cap {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--cap-w);
+  height: var(--cap-h);
+  z-index: 3;
+}
+
+.cap-top {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 78%;
+  height: 10px;
+  transform: translateX(-50%);
+  border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(
+    180deg,
+    var(--metal-4) 0%,
+    var(--metal-3) 35%,
+    var(--metal-2) 75%,
+    var(--metal-1) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -2px 2px rgba(0, 0, 0, 0.5);
+}
+
+.cap-body {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 100%;
+  height: 22px;
+  transform: translateX(-50%);
+  border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(
+    180deg,
+    #2a2e33 0%,
+    #4a525b 25%,
+    #8a93a0 50%,
+    #4a525b 75%,
+    #1c1f23 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.6),
+    0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.cap-ring {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 100%;
+  height: 6px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    180deg,
+    var(--metal-1) 0%,
+    var(--metal-2) 50%,
+    var(--metal-0) 100%
+  );
+  border-radius: 2px 2px 0 0;
+}
+
+/* ---------- Bottle ---------- */
+
+.bottle {
+  position: absolute;
+  top: calc(var(--cap-h) - 4px);
+  left: 50%;
+  width: var(--bottle-w);
+  height: var(--bottle-h);
+  transform: translateX(-50%);
+  z-index: 2;
+}
+
+/* The WebGL canvas is clipped to the bottle interior silhouette. */
+.lava-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  clip-path: url(#bottle-interior);
+  -webkit-clip-path: url(#bottle-interior);
+  /* Subtle outer glow from the liquid heating the glass */
+  filter: drop-shadow(0 0 24px rgba(255, 90, 30, 0.28));
+}
+
+/* Vertical reflection streaks on the glass. */
+.glass-highlights {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: url(#bottle-interior);
+  -webkit-clip-path: url(#bottle-interior);
+  mix-blend-mode: screen;
+}
+
+.hl {
+  position: absolute;
+  top: 6%;
+  bottom: 6%;
+  pointer-events: none;
+  opacity: 0.55;
+  filter: blur(0.4px);
+}
+
+.hl-left {
+  left: 10%;
+  width: 6px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.55) 20%,
+    rgba(255, 220, 180, 0.35) 60%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  border-radius: 3px;
+}
+
+.hl-right {
+  right: 18%;
+  width: 2px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.6) 45%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  border-radius: 2px;
+}
+
+.hl-top {
+  top: 3%;
+  left: 15%;
+  right: 15%;
+  height: 8px;
+  bottom: auto;
+  background: radial-gradient(
+    60% 100% at 50% 0%,
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(255, 255, 255, 0) 80%
+  );
+}
+
+/* Glass rim: thin stroke tracing the bottle silhouette. Placed above
+   the liquid so the edge reads as a clear glass bottle rather than a
+   clipped region of pixels. */
+.glass-rim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+/* Inner vignette for glass thickness at the bottle edges. */
+.glass-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: url(#bottle-interior);
+  -webkit-clip-path: url(#bottle-interior);
+  background:
+    radial-gradient(
+      120% 100% at 50% 50%,
+      transparent 55%,
+      rgba(0, 0, 0, 0.25) 80%,
+      rgba(0, 0, 0, 0.55) 100%
+    );
+}
+
+/* ---------- Collar between bottle and base ---------- */
+
+.collar {
+  position: absolute;
+  bottom: calc(var(--base-h) - 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(var(--bottle-w) + 8px);
+  height: 14px;
+  border-radius: 4px;
+  background: linear-gradient(
+    180deg,
+    var(--metal-1) 0%,
+    var(--metal-3) 30%,
+    var(--metal-4) 50%,
+    var(--metal-2) 75%,
+    var(--metal-0) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+    0 2px 6px rgba(0, 0, 0, 0.5);
+  z-index: 2;
+}
+
+/* ---------- Base (bulb housing) ---------- */
+
+.base {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--base-w);
+  height: var(--base-h);
+  z-index: 1;
+}
+
+/* Trapezoid cone using clip-path. */
+.base-cone {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(18% 0%, 82% 0%, 100% 100%, 0% 100%);
+  background:
+    /* Horizontal brushed-metal bands */
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.03) 0 2px,
+      rgba(0, 0, 0, 0.05) 2px 4px
+    ),
+    /* Main metallic vertical gradient: specular highlight band in middle */
+    linear-gradient(
+      180deg,
+      #1e2126 0%,
+      #3a4047 18%,
+      #6c7584 38%,
+      #c9cfd9 55%,
+      #6c7484 72%,
+      #2c3036 90%,
+      #0d0f12 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.7);
+}
+
+/* Cooling vents near the top */
+.base-vents {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 55%;
+  height: 28px;
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  grid-auto-flow: column;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 10px;
+  pointer-events: none;
+}
+
+.base-vents span {
+  display: block;
+  height: 2px;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.8) 0%,
+    rgba(0, 0, 0, 0.4) 100%
+  );
+  border-radius: 2px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Thin chrome ring across the top edge of the base */
+.base-ring {
+  position: absolute;
+  top: 0;
+  left: 18%;
+  right: 18%;
+  height: 4px;
+  background: linear-gradient(
+    180deg,
+    var(--metal-4) 0%,
+    var(--metal-2) 100%
+  );
+  border-radius: 2px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+/* Warm bulb glow leaking out of the base, pulsing slowly. */
+.base-glow {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 65%;
+  height: 8px;
+  background: radial-gradient(
+    50% 160% at 50% 100%,
+    rgba(255, 170, 60, 0.75) 0%,
+    rgba(255, 110, 30, 0.5) 40%,
+    rgba(255, 70, 10, 0) 100%
+  );
+  border-radius: 50%;
+  filter: blur(3px);
+  mix-blend-mode: screen;
+  animation: bulbPulse 6s ease-in-out infinite;
+}
+
+@keyframes bulbPulse {
+  0%,
+  100% {
+    opacity: 0.85;
+    transform: translateX(-50%) scaleX(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1.04);
+  }
+}
+
+/* Soft shadow under the base for grounding */
+.base-shadow {
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 110%;
+  height: 14px;
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(0, 0, 0, 0.8) 0%,
+    transparent 70%
+  );
+  filter: blur(4px);
+}
+
+/* ---------- Responsive scaling for smaller viewports ---------- */
+
+@media (max-height: 820px) {
+  :root {
+    --lamp-w: 220px;
+    --lamp-h: 660px;
+    --bottle-w: 154px;
+    --bottle-h: 500px;
+    --base-w: 220px;
+    --base-h: 128px;
+    --cap-w: 86px;
+    --cap-h: 34px;
+  }
+}
+
+@media (max-height: 700px) {
+  :root {
+    --lamp-w: 190px;
+    --lamp-h: 560px;
+    --bottle-w: 132px;
+    --bottle-h: 425px;
+    --base-w: 190px;
+    --base-h: 110px;
+    --cap-w: 74px;
+    --cap-h: 30px;
+  }
+}
+
+/* Reduced motion: still animate fluid, but dim pulse */
+@media (prefers-reduced-motion: reduce) {
+  .base-glow {
+    animation: none;
+  }
+}
